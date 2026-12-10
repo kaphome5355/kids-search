@@ -143,6 +143,15 @@ touch-action:manipulation;
 .btn-erase{ background:var(--grape); box-shadow:0 5px 0 #6d45c4;}
 .btn-clear{ background:#7a8ca3; box-shadow:0 5px 0 #5d6f86;}
 @media (prefers-color-scheme: dark){.btn-clear{ background:#4d6a8c; box-shadow:0 5px 0 #38536f;}}
+
+/* ---------- 五十音をひらくボタン ---------- */
+.kana-open-btn{
+width:100%; margin-top:26px; font-size:1.35rem; min-height:64px;
+background:var(--sun); color:#4a3200; box-shadow:0 5px 0 var(--sun-dark);
+}
+.kana-open-btn .arrow{ display:inline-block; transition:transform .15s ease;}
+.kana-open-btn[aria-expanded="true"] .arrow{ transform:rotate(180deg);}
+.panel[hidden]{ display:none;}
 .notice{
 margin-top:16px; border-radius:14px; padding:12px 16px; font-size:1.1rem;
 background:var(--chip-bg); border:2px dashed var(--line); min-height:56px;
@@ -275,12 +284,15 @@ footer p{ margin:0;}
 <button type="button" class="btn btn-erase" id="btn-erase">けす（←）</button>
 <button type="button" class="btn btn-clear" id="btn-clear">ぜんぶ けす</button>
 </div>
-<p class="notice" id="notice" role="status">したの ひらがな ボタンを おして、ことばを つくろう！</p>
+<p class="notice" id="notice" role="status">したの「ごじゅうおん」ボタンを おすと、ひらがな ボタンが でてくるよ。</p>
 </div>
 </section>
 
+<!-- 五十音をひらくボタン（押すと下に五十音表が出ます） -->
+<button type="button" class="btn kana-open-btn" id="btn-kana-toggle" aria-expanded="false" aria-controls="kana-panel"><ruby>五十音<rt>ごじゅうおん</rt></ruby>（ひらがな<ruby>入力<rt>にゅうりょく</rt></ruby>）<span class="arrow" aria-hidden="true">▼</span></button>
+
 <!-- 五十音 -->
-<section class="panel" aria-labelledby="kana-h">
+<section class="panel" id="kana-panel" aria-labelledby="kana-h" hidden>
 <h2 id="kana-h">ごじゅうおん ボタン</h2>
 <p class="sub">おしたい <ruby>文字<rt>もじ</rt></ruby>の しゅるいを えらんでから、ボタンを おしてね。</p>
 <div class="tabs" role="tablist" aria-label="もじの しゅるい">
@@ -742,6 +754,15 @@ var f = btn.getAttribute('data-filter');
 cardsEl.querySelectorAll('.card').forEach(function (card) {
 card.hidden =!(f === 'all' || card.getAttribute('data-cat') === f);
 });
+});
+
+/* ---------- 五十音パネルの開閉（最初は閉じています） ---------- */
+var kanaToggle = document.getElementById('btn-kana-toggle');
+var kanaPanel = document.getElementById('kana-panel');
+kanaToggle.addEventListener('click', function () {
+var willOpen = kanaPanel.hidden;
+kanaPanel.hidden =!willOpen;
+kanaToggle.setAttribute('aria-expanded', willOpen? 'true': 'false');
 });
 
 /* ---------- ふりがな表示／非表示の切り替え ---------- */
