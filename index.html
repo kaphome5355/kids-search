@@ -186,10 +186,18 @@ border-radius:999px; padding:10px 20px; min-height:52px; touch-action:manipulati
 }
 .tab[aria-selected="true"]{ background:var(--sun); border-color:var(--sun-dark); color:#4a3200;}
 @media (prefers-color-scheme: dark){.tab[aria-selected="true"]{ color:#2b1d00;}}
-.kana-caption{ color:var(--ink-soft); margin:6px 0 12px; font-size:1rem;}
+.kana-head{ display:grid; gap:6px; align-items:end; margin:6px 0 12px;}
+.kana-head.cols10{ grid-template-columns:repeat(10,1fr);}
+.kana-head.cols8{ grid-template-columns:repeat(8,1fr);}
+.kana-caption{ color:var(--ink-soft); margin:0; font-size:1rem; line-height:1.45;}
+.kana-caption-main{ grid-column:1/-1; text-align:left;}
+.kana-head.cols8 .kana-caption-main{ grid-column:4/9; text-align:center;}
+.kana-caption-small{ grid-column:1/3; text-align:left; font-size:.92rem;}
+.kana-caption-small[hidden]{ display:none;}
 .kana-grid{ display:grid; gap:6px;}
 .kana-grid.cols10{ grid-template-columns:repeat(10,1fr);}
 .kana-grid.cols5{ grid-template-columns:repeat(5,1fr); max-width:560px;}
+.kana-grid.cols8{ grid-template-columns:repeat(8,1fr);}
 .kana{
 font:inherit; font-weight:800; font-size:clamp(1.15rem,4.2vw,1.6rem); cursor:pointer;
 background:var(--kana-bg); color:var(--ink); border:2.5px solid var(--kana-line);
@@ -206,6 +214,9 @@ box-shadow:0 3px 0 rgba(35,64,94,.15);
 .kana{ min-height:50px; border-radius:10px;}
 .q-row{ flex-direction:column;}
 .btn-search{ width:100%;}
+.kana-head{ gap:4px;}
+.kana-caption{ font-size:.85rem;}
+.kana-caption-small{ font-size:.78rem;}
 }
 
 /* ---------- sites ---------- */
@@ -297,11 +308,14 @@ footer p{ margin:0;}
 <p class="sub">おしたい <ruby>文字<rt>もじ</rt></ruby>の しゅるいを えらんでから、ボタンを おしてね。</p>
 <div class="tabs" role="tablist" aria-label="もじの しゅるい">
 <button type="button" class="tab" role="tab" id="tab-seion" aria-selected="true" data-tab="seion">あいうえお</button>
-<button type="button" class="tab" role="tab" id="tab-dakuon" aria-selected="false" data-tab="dakuon">がぎぐげご</button>
-<button type="button" class="tab" role="tab" id="tab-small" aria-selected="false" data-tab="small">ゃゅょっー</button>
+<button type="button" class="tab" role="tab" id="tab-dakuon" aria-selected="false" data-tab="dakuon">がぎぐげご・ゃゅょっー</button>
 </div>
-<p class="kana-caption" id="kana-caption">ふつうの ひらがな（<ruby>右<rt>みぎ</rt></ruby>が あ<ruby>行<rt>ぎょう</rt></ruby>、ひだりが わ<ruby>行<rt>ぎょう</rt></ruby>）</p>
+<div class="kana-head cols10" id="kana-head">
+<p class="kana-caption kana-caption-small" id="kana-caption2" hidden>ちいさいもじ、のばすぼう</p>
+<p class="kana-caption kana-caption-main" id="kana-caption">ふつうの ひらがな（<ruby>右<rt>みぎ</rt></ruby>が あ<ruby>行<rt>ぎょう</rt></ruby>、ひだりが わ<ruby>行<rt>ぎょう</rt></ruby>）</p>
+</div>
 <div class="kana-grid cols10" id="kana-grid" role="group" aria-label="ひらがな ボタン"></div>
+<div class="kana-grid cols5" id="kana-grid2" role="group" aria-label="ちいさい ひらがな ボタン" hidden></div>
 <div class="kana-row-btns">
 <button type="button" class="btn btn-space" id="btn-space">スペース（あいだを あける）</button>
 <button type="button" class="btn btn-erase" id="btn-erase2">けす（←）</button>
@@ -605,8 +619,10 @@ pushRecent(word);
 });
 
 /* ---------- 五十音グリッド ----------
-清音は日本の一般的な五十音表どおり、
-右から左へ あ行→わ行、上から下へ あ段→お段 の並びです。 */
+清音・濁音とも日本の一般的な五十音表どおり、
+右から左へ 行が並び、上から下へ あ段→お段 の並びです。
+濁音の画面には、ちいさい ひらがな（ゃゅょっー など）も
+いっしょに出ます。 */
 var grids = {
 seion: {
 cols: 10,
@@ -620,39 +636,33 @@ rows: [
 ]
 },
 dakuon: {
-cols: 5,
-caption: 'てんてん（゛）と まる（゜）の つく ひらがな',
+cols: 8,
+caption: 'てんてん（゛）と まる（゜）の つく ひらがな（右が が行、ひだりが ぱ行）',
+captionSmall: 'ちいさいもじ、のばすぼう',
 rows: [
-['が', 'ぎ', 'ぐ', 'げ', 'ご'],
-['ざ', 'じ', 'ず', 'ぜ', 'ぞ'],
-['だ', 'ぢ', 'づ', 'で', 'ど'],
-['ば', 'び', 'ぶ', 'べ', 'ぼ'],
-['ぱ', 'ぴ', 'ぷ', 'ぺ', 'ぽ']
-]
-},
-small: {
-cols: 5,
-caption: 'ちいさく かく ひらがなと、のばす ぼう',
-rows: [
-['ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ'],
-['ゃ', 'ゅ', 'ょ', 'っ', 'ー']
+['ぁ', 'ゃ', '', 'ぱ', 'ば', 'だ', 'ざ', 'が'],
+['ぃ', 'ゅ', '', 'ぴ', 'び', 'ぢ', 'じ', 'ぎ'],
+['ぅ', 'ょ', '', 'ぷ', 'ぶ', 'づ', 'ず', 'ぐ'],
+['ぇ', 'っ', '', 'ぺ', 'べ', 'で', 'ぜ', 'げ'],
+['ぉ', 'ー', '', 'ぽ', 'ぼ', 'ど', 'ぞ', 'ご']
 ]
 }
 };
 var gridEl = document.getElementById('kana-grid');
+var grid2El = document.getElementById('kana-grid2');
+var headEl = document.getElementById('kana-head');
 var captionEl = document.getElementById('kana-caption');
+var caption2El = document.getElementById('kana-caption2');
 
-function renderGrid(name) {
-var g = grids[name];
-gridEl.className = 'kana-grid cols' + g.cols;
-gridEl.innerHTML = '';
-g.rows.forEach(function (row) {
+function fillGrid(el, rows) {
+el.innerHTML = '';
+rows.forEach(function (row) {
 row.forEach(function (ch) {
 if (!ch) {
 var blank = document.createElement('span');
 blank.className = 'kana blank';
 blank.setAttribute('aria-hidden', 'true');
-gridEl.appendChild(blank);
+el.appendChild(blank);
 return;
 }
 var b = document.createElement('button');
@@ -661,25 +671,48 @@ b.className = 'kana';
 b.textContent = ch;
 b.setAttribute('data-char', ch);
 b.setAttribute('aria-label', ch + ' を いれる');
-gridEl.appendChild(b);
+el.appendChild(b);
 });
 });
+}
+
+function renderGrid(name) {
+var g = grids[name];
+gridEl.className = 'kana-grid cols' + g.cols;
+if (headEl) { headEl.className = 'kana-head cols' + g.cols;}
+fillGrid(gridEl, g.rows);
+if (g.extraRows) {
+grid2El.hidden = false;
+fillGrid(grid2El, g.extraRows);
+} else {
+grid2El.hidden = true;
+grid2El.innerHTML = '';
+}
 if (name === 'seion') {
 captionEl.innerHTML = 'ふつうの ひらがな（<ruby>右<rt>みぎ</rt></ruby>が あ<ruby>行<rt>ぎょう</rt></ruby>、ひだりが わ<ruby>行<rt>ぎょう</rt></ruby>）';
+caption2El.hidden = true;
 } else {
 captionEl.textContent = g.caption;
+if (g.captionSmall) {
+caption2El.textContent = g.captionSmall;
+caption2El.hidden = false;
+} else {
+caption2El.hidden = true;
+}
 }
 }
 renderGrid('seion');
 
-gridEl.addEventListener('click', function (e) {
+function onKanaClick(e) {
 var btn = e.target.closest('[data-char]');
 if (!btn) return;
 q.value += btn.getAttribute('data-char');
 updateLinks();
 notice.classList.remove('warn');
 notice.textContent = defaultNotice;
-});
+}
+gridEl.addEventListener('click', onKanaClick);
+grid2El.addEventListener('click', onKanaClick);
 
 var tabs = document.querySelectorAll('.tab');
 tabs.forEach(function (tab) {
